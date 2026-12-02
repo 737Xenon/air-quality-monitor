@@ -1,0 +1,32 @@
+[
+  {
+    "id": "central",
+    "name": "Central District",
+    "latitude": 3.1390,
+    "longitude": 101.6869,
+    "parks": [
+      {"name": "Perdana Botanical Gardens", "latitude": 3.1430, "longitude": 101.6890},
+      {"name": "KLCC Park", "latitude": 3.1545, "longitude": 101.7123}
+    ]
+  },
+  {
+    "id": "north",
+    "name": "North District",
+    "latitude": 3.2000,
+    "longitude": 101.6800,
+    "parks": [
+      {"name": "Bukit Kiara Park", "latitude": 3.1500, "longitude": 101.6500},
+      {"name": "Metropolitan Park", "latitude": 3.1850, "longitude": 101.6900}
+    ]
+  },
+  {
+    "id": "south",
+    "name": "South District",
+    "latitude": 3.0700,
+    "longitude": 101.7000,
+    "parks": [
+      {"name": "Bukit Jalil Recreational Park", "latitude": 3.0550, "longitude": 101.6900},
+      {"name": "Taman Tasik Permaisuri", "latitude": 3.0980, "longitude": 101.7200}
+    ]
+  }
+]
