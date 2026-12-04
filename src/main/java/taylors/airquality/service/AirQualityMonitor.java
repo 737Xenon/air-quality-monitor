@@ -33,7 +33,8 @@ public class AirQualityMonitor {
         observers.remove(observer);
     }
 
-    /** Fetches a fresh reading, remembers it, and alerts observers when the category changed. */
+    /** Fetches a fresh reading, remembers it, and alerts observers when the category changed.
+     * @throws ApiException*/
     public AirQualityReading refresh(District district) throws ApiException {
         AirQualityReading reading = apiClient.fetchReading(district);
         AirQualityReading previous = lastReadings.put(district.getId(), reading);
