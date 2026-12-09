@@ -9,6 +9,7 @@ import taylors.airquality.TestData;
 import taylors.airquality.api.AirQualityApiClient;
 import taylors.airquality.api.ApiException;
 import taylors.airquality.api.SampleAirQualityClient;
+import taylors.airquality.model.ReportCategory;
 import taylors.airquality.model.UserGroup;
 import taylors.airquality.service.AdviceService;
 import taylors.airquality.service.AirQualityMonitor;
@@ -18,6 +19,7 @@ import taylors.airquality.strategy.AsthmaticStrategy;
 import taylors.airquality.strategy.ChildrenStrategy;
 import taylors.airquality.strategy.ElderlyStrategy;
 import taylors.airquality.strategy.GeneralPublicStrategy;
+import taylors.airquality.util.Constants;
 import taylors.airquality.util.Messages;
 import taylors.airquality.view.AirQualityView;
 import java.util.List;
@@ -50,22 +52,22 @@ class AirQualityControllerTest {
     @Test
     void onDistrictSelected_goodAir_showsReadingAdviceAndParks() {
         controllerWith(sample).onDistrictSelected(TestData.CENTRAL, UserGroup.CHILDREN);
-        String text = view.getResultText();
         assertAll(
-                () -> assertTrue(text.contains("AQI 30")),
-                () -> assertTrue(text.contains(Messages.CHILDREN_SAFE)),
-                () -> assertTrue(text.contains(TestData.NEAR_PARK.getName())));
+                () -> assertEquals("30", view.getAqiText()),
+                () -> assertEquals("GOOD", view.getCategoryText()),
+                () -> assertEquals(Messages.CHILDREN_SAFE, view.getAdviceText()),
+                () -> assertTrue(view.getParksText().contains(TestData.NEAR_PARK.getName())),
+                () -> assertTrue(view.getParksText().contains("playground, trail")));
     }
 
     @Test
     void onDistrictSelected_unhealthyForChildren_showsAdviceButNoParks() {
         sample.setAqi(UNHEALTHY_AQI);
         controllerWith(sample).onDistrictSelected(TestData.CENTRAL, UserGroup.CHILDREN);
-        String text = view.getResultText();
         assertAll(
-                () -> assertTrue(text.contains(Messages.CHILDREN_AVOID)),
-                () -> assertTrue(text.contains(Messages.NO_PARKS)),
-                () -> assertFalse(text.contains(TestData.NEAR_PARK.getName())));
+                () -> assertEquals(Messages.CHILDREN_AVOID, view.getAdviceText()),
+                () -> assertEquals(Messages.NO_PARKS, view.getParksText()),
+                () -> assertFalse(view.getParksText().contains(TestData.NEAR_PARK.getName())));
     }
 
     @Test
@@ -74,10 +76,10 @@ class AirQualityControllerTest {
             throw new ApiException(Messages.API_UNREACHABLE, 0);
         };
         controllerWith(failing).onDistrictSelected(TestData.CENTRAL, UserGroup.GENERAL_PUBLIC);
-        String text = view.getResultText();
         assertAll(
-                () -> assertTrue(text.contains(Messages.ERROR_PREFIX + Messages.API_UNREACHABLE)),
-                () -> assertFalse(text.contains("AQI")));
+                () -> assertEquals(Messages.API_UNREACHABLE, view.getStatusText()),
+                () -> assertEquals(Messages.AQI_PLACEHOLDER, view.getAqiText()),
+                () -> assertEquals("", view.getAdviceText()));
     }
 
     @Test
@@ -91,27 +93,28 @@ class AirQualityControllerTest {
         controller.onDistrictSelected(TestData.CENTRAL, UserGroup.GENERAL_PUBLIC);
         failNext[0] = true;
         controller.onDistrictSelected(TestData.CENTRAL, UserGroup.GENERAL_PUBLIC);
-        String text = view.getResultText();
         assertAll(
-                () -> assertTrue(text.contains(Messages.API_SERVER_PROBLEM)),
-                () -> assertTrue(text.contains("last known data")),
-                () -> assertTrue(text.contains("AQI 30")));
+                () -> assertTrue(view.getStatusText().contains(Messages.API_SERVER_PROBLEM)),
+                () -> assertTrue(view.getStatusText().contains("last known data")),
+                () -> assertEquals("30", view.getAqiText()));
     }
 
     @Test
     void onReportSubmitted_validDescription_storesReportAndConfirms() {
-        controllerWith(sample).onReportSubmitted(TestData.CENTRAL, "Smoke from open burning");
+        controllerWith(sample).onReportSubmitted(TestData.CENTRAL, ReportCategory.OPEN_BURNING,
+                "Smoke from open burning");
         assertAll(
                 () -> assertEquals(1, reports.findByDistrict("central").size()),
-                () -> assertTrue(view.getResultText().contains("R-1")));
+                () -> assertEquals(ReportCategory.OPEN_BURNING, reports.findByDistrict("central").get(0).getCategory()),
+                () -> assertTrue(view.getStatusText().contains("R-1")));
     }
 
     @Test
     void onReportSubmitted_blankDescription_showsFriendlyMessageAndStoresNothing() {
-        controllerWith(sample).onReportSubmitted(TestData.CENTRAL, "  ");
+        controllerWith(sample).onReportSubmitted(TestData.CENTRAL, ReportCategory.SMOG, "  ");
         assertAll(
                 () -> assertTrue(reports.findByDistrict("central").isEmpty()),
-                () -> assertTrue(view.getResultText().contains(Messages.ERROR_PREFIX)));
+                () -> assertEquals(String.format(Messages.INVALID_REPORT, Constants.MAX_REPORT_LENGTH),
+                        view.getStatusText()));
     }
-
 }

@@ -9,13 +9,16 @@ import java.util.Objects;
 public final class CitizenReport {
     private final String id;
     private final District district;
+    private final ReportCategory category;
     private final String description;
     private final LocalDateTime submittedAt;
 
     /** Creates a report; the description must be non-blank and within the length limit. */
-    public CitizenReport(String id, District district, String description, LocalDateTime submittedAt) {
+    public CitizenReport(String id, District district, ReportCategory category, String description,
+                         LocalDateTime submittedAt) {
         this.id = Validator.requireNonBlank(id, "report id");
         this.district = Objects.requireNonNull(district, "district");
+        this.category = Objects.requireNonNull(category, "category");
         this.description = Validator.requireWithinLength(description, "description", Constants.MAX_REPORT_LENGTH);
         this.submittedAt = Objects.requireNonNull(submittedAt, "submittedAt");
     }
@@ -28,6 +31,11 @@ public final class CitizenReport {
     /** District the report is about. */
     public District getDistrict() {
         return district;
+    }
+
+    /** Kind of pollution observed. */
+    public ReportCategory getCategory() {
+        return category;
     }
 
     /** What the resident observed. */

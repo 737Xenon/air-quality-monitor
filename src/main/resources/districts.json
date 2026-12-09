@@ -2,31 +2,80 @@
   {
     "id": "central",
     "name": "Central District",
-    "latitude": 3.1390,
+    "latitude": 3.139,
     "longitude": 101.6869,
     "parks": [
-      {"name": "Perdana Botanical Gardens", "latitude": 3.1430, "longitude": 101.6890},
-      {"name": "KLCC Park", "latitude": 3.1545, "longitude": 101.7123}
+      {
+        "name": "Perdana Botanical Gardens",
+        "latitude": 3.143,
+        "longitude": 101.689,
+        "facilities": [
+          "playground",
+          "trail",
+          "lake"
+        ]
+      },
+      {
+        "name": "KLCC Park",
+        "latitude": 3.1545,
+        "longitude": 101.7123,
+        "facilities": [
+          "playground",
+          "jogging track"
+        ]
+      }
     ]
   },
   {
     "id": "north",
     "name": "North District",
-    "latitude": 3.2000,
-    "longitude": 101.6800,
+    "latitude": 3.2,
+    "longitude": 101.68,
     "parks": [
-      {"name": "Bukit Kiara Park", "latitude": 3.1500, "longitude": 101.6500},
-      {"name": "Metropolitan Park", "latitude": 3.1850, "longitude": 101.6900}
+      {
+        "name": "Bukit Kiara Park",
+        "latitude": 3.15,
+        "longitude": 101.65,
+        "facilities": [
+          "trail",
+          "cycling"
+        ]
+      },
+      {
+        "name": "Metropolitan Park",
+        "latitude": 3.185,
+        "longitude": 101.69,
+        "facilities": [
+          "trail",
+          "lake"
+        ]
+      }
     ]
   },
   {
     "id": "south",
     "name": "South District",
-    "latitude": 3.0700,
-    "longitude": 101.7000,
+    "latitude": 3.07,
+    "longitude": 101.7,
     "parks": [
-      {"name": "Bukit Jalil Recreational Park", "latitude": 3.0550, "longitude": 101.6900},
-      {"name": "Taman Tasik Permaisuri", "latitude": 3.0980, "longitude": 101.7200}
+      {
+        "name": "Bukit Jalil Recreational Park",
+        "latitude": 3.055,
+        "longitude": 101.69,
+        "facilities": [
+          "trail",
+          "playground"
+        ]
+      },
+      {
+        "name": "Taman Tasik Permaisuri",
+        "latitude": 3.098,
+        "longitude": 101.72,
+        "facilities": [
+          "lake",
+          "jogging track"
+        ]
+      }
     ]
   }
 ]

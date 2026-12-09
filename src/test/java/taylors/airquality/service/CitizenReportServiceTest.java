@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import taylors.airquality.TestData;
 import taylors.airquality.model.CitizenReport;
+import taylors.airquality.model.ReportCategory;
 import org.junit.jupiter.api.Test;
 
 class CitizenReportServiceTest {
@@ -13,7 +14,7 @@ class CitizenReportServiceTest {
 
     @Test
     void submit_validDescription_storesAndReturnsReport() {
-        CitizenReport report = service.submit(TestData.CENTRAL, "Haze over the park");
+        CitizenReport report = service.submit(TestData.CENTRAL, ReportCategory.HAZE, "Haze over the park");
         assertAll(
                 () -> assertEquals("R-1", report.getId()),
                 () -> assertEquals("Haze over the park", report.getDescription()),
@@ -22,7 +23,7 @@ class CitizenReportServiceTest {
 
     @Test
     void submit_blankDescription_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> service.submit(TestData.CENTRAL, " "));
+        assertThrows(IllegalArgumentException.class, () -> service.submit(TestData.CENTRAL, ReportCategory.HAZE, " "));
     }
 
 }

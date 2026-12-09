@@ -33,8 +33,11 @@ public class AirQualityMonitor {
         observers.remove(observer);
     }
 
-    /** Fetches a fresh reading, remembers it, and alerts observers when the category changed.
-     * @throws ApiException*/
+    /**
+     * Fetches a fresh reading, remembers it, and alerts observers when the category changed.
+     *
+     * @throws ApiException if the air-quality API call fails
+     */
     public AirQualityReading refresh(District district) throws ApiException {
         AirQualityReading reading = apiClient.fetchReading(district);
         AirQualityReading previous = lastReadings.put(district.getId(), reading);
@@ -42,6 +45,11 @@ public class AirQualityMonitor {
             notifyObservers(district, reading);
         }
         return reading;
+    }
+
+    /** Short name of the data source behind this monitor. */
+    public String getSourceName() {
+        return apiClient.getSourceName();
     }
 
     /** The most recent successful reading for the district, if any. */

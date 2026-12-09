@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 public class SampleAirQualityClient implements AirQualityApiClient {
     private static final double SAMPLE_PM25 = 35.0;
     private static final double SAMPLE_PM10 = 50.0;
+    private static final String SOURCE_NAME = "sample data";
     private volatile int aqi;
 
     /** Creates a client that always reports the given AQI. */
@@ -18,6 +19,11 @@ public class SampleAirQualityClient implements AirQualityApiClient {
     /** Changes the AQI reported by later calls. */
     public void setAqi(int aqi) {
         this.aqi = aqi;
+    }
+
+    @Override
+    public String getSourceName() {
+        return SOURCE_NAME;
     }
 
     @Override

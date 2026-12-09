@@ -16,7 +16,7 @@ import java.util.List;
 /** Loads the districts and their parks from the bundled districts.json resource. */
 public class DistrictRepository {
 
-    record ParkData(String name, double latitude, double longitude) {
+    record ParkData(String name, double latitude, double longitude, List<String> facilities) {
     }
 
     record DistrictData(String id, String name, double latitude, double longitude, List<ParkData> parks) {
@@ -39,7 +39,8 @@ public class DistrictRepository {
 
     private District toDistrict(DistrictData data) {
         List<Park> parks = data.parks().stream()
-                .map(park -> new Park(park.name(), park.latitude(), park.longitude()))
+                .map(park -> new Park(park.name(), park.latitude(), park.longitude(),
+                        park.facilities() == null ? List.of() : park.facilities()))
                 .toList();
         return new District(data.id(), data.name(), data.latitude(), data.longitude(), parks);
     }

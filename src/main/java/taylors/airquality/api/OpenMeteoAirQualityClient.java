@@ -19,6 +19,7 @@ import java.util.Locale;
 
 /** Live client for the Open-Meteo Air Quality API. */
 public class OpenMeteoAirQualityClient implements AirQualityApiClient {
+    private static final String SOURCE_NAME = "Open-Meteo";
     private static final String QUERY = "?latitude=%s&longitude=%s&current=pm10,pm2_5,us_aqi";
 
     private final String baseUrl;
@@ -36,6 +37,11 @@ public class OpenMeteoAirQualityClient implements AirQualityApiClient {
         this.baseUrl = baseUrl;
         this.timeout = timeout;
         this.httpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(timeout).build();
+    }
+
+    @Override
+    public String getSourceName() {
+        return SOURCE_NAME;
     }
 
     @Override

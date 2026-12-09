@@ -7,9 +7,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public final class TestData {
-    public static final Park NEAR_PARK = new Park("Near Park", 3.101, 101.601);
-    public static final Park FAR_PARK = new Park("Far Park", 3.12, 101.63);
-    public static final Park OUT_OF_RANGE_PARK = new Park("Out of Range Park", 3.50, 102.00);
+    public static final Park NEAR_PARK = new Park("Near Park", 3.101, 101.601, List.of("playground", "trail"));
+    public static final Park FAR_PARK = new Park("Far Park", 3.12, 101.63, List.of("trail"));
+    public static final Park OUT_OF_RANGE_PARK = new Park("Out of Range Park", 3.50, 102.00, List.of());
     public static final District CENTRAL = new District("central", "Central District", 3.10, 101.60,
             List.of(FAR_PARK, OUT_OF_RANGE_PARK, NEAR_PARK));
     public static final District NORTH = new District("north", "North District", 3.20, 101.68, List.of());

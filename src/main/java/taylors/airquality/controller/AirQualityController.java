@@ -6,6 +6,7 @@ import taylors.airquality.model.AirQualityReading;
 import taylors.airquality.model.CitizenReport;
 import taylors.airquality.model.District;
 import taylors.airquality.model.Park;
+import taylors.airquality.model.ReportCategory;
 import taylors.airquality.model.UserGroup;
 import taylors.airquality.service.AdviceService;
 import taylors.airquality.service.AirQualityMonitor;
@@ -29,11 +30,12 @@ public class AirQualityController {
     private record Outcome(String error, AirQualityReading reading, ActivityAdvice advice, List<Park> parks) {
         void applyTo(AirQualityView view) {
             view.clearResults();
+            if (reading != null) {
+                view.showReading(reading);
+                view.showAdvice(advice);
+                view.showParks(parks);
+            }
             if (error != null) view.showError(error);
-            if (reading == null) return;
-            view.showReading(reading);
-            view.showAdvice(advice);
-            view.showParks(parks);
         }
     }
 
@@ -46,8 +48,10 @@ public class AirQualityController {
         this.parkService = parkService;
         this.reportService = reportService;
         this.view = view;
+        view.showSource(monitor.getSourceName());
         view.addRefreshListener(event -> refreshInBackground());
-        view.addReportListener(event -> onReportSubmitted(view.getSelectedDistrict(), view.getReportText()));
+        view.addReportListener(event -> onReportSubmitted(view.getSelectedDistrict(),
+                view.getSelectedReportCategory(), view.getReportText()));
     }
 
     /** Fetches the district's air quality and shows reading, advice and parks (or a friendly error). */
@@ -60,13 +64,13 @@ public class AirQualityController {
     }
 
     /** Validates and stores a citizen report and confirms or explains the problem. */
-    public void onReportSubmitted(District district, String description) {
+    public void onReportSubmitted(District district, ReportCategory category, String description) {
         if (district == null) {
             view.showError(Messages.SELECT_DISTRICT);
             return;
         }
         try {
-            CitizenReport report = reportService.submit(district, description);
+            CitizenReport report = reportService.submit(district, category, description);
             view.showMessage(String.format(Messages.REPORT_SAVED_FORMAT, report.getId(), district.getName()));
             view.clearReportField();
         } catch (IllegalArgumentException e) {
@@ -76,11 +80,16 @@ public class AirQualityController {
 
     private void refreshInBackground() {
         District district = view.getSelectedDistrict();
-        UserGroup group = view.getSelectedGroup();
         if (district == null) {
             view.showError(Messages.SELECT_DISTRICT);
             return;
         }
+        view.showMessage(Messages.STATUS_CHECKING);
+        view.setCheckEnabled(false);
+        startWorker(district, view.getSelectedGroup());
+    }
+
+    private void startWorker(District district, UserGroup group) {
         new SwingWorker<Outcome, Void>() {
             @Override
             protected Outcome doInBackground() {
@@ -101,6 +110,8 @@ public class AirQualityController {
             Thread.currentThread().interrupt();
         } catch (ExecutionException e) {
             view.showError(Messages.UNEXPECTED_ERROR);
+        } finally {
+            view.setCheckEnabled(true);
         }
     }
 

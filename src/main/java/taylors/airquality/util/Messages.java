@@ -23,15 +23,19 @@ public final class Messages {
     public static final String API_UNEXPECTED = "The air-quality service returned an unexpected response";
     public static final String API_INTERRUPTED = "The request was interrupted.";
 
-    public static final String ERROR_PREFIX = "Error: ";
     public static final String SELECT_DISTRICT = "Please select a district first.";
     public static final String UNEXPECTED_ERROR = "Something went wrong. Please try again.";
     public static final String INVALID_REPORT = "Please enter a description of up to %d characters.";
     public static final String REPORT_SAVED_FORMAT = "Report %s saved for %s.";
     public static final String LAST_KNOWN_FORMAT = "Showing last known data from %s.";
-    public static final String READING_FORMAT = "%s: AQI %d (%s), PM2.5 %.1f, PM10 %.1f, measured %s";
-    public static final String PARKS_HEADER = "Recommended parks:";
     public static final String NO_PARKS = "No parks recommended right now.";
+    public static final String STATUS_READY = "Ready";
+    public static final String STATUS_CHECKING = "Checking air quality...";
+    public static final String AQI_PLACEHOLDER = "--";
+    public static final String SELECT_DISTRICT_PROMPT = "Select a district";
+    public static final String READING_UPDATED_FORMAT = "Reading updated at %s (%s)";
+    public static final String AIR_QUALITY_PANEL_FORMAT = "Current air quality (%s)";
+    public static final String PARK_LINE_FORMAT = "%s \u2014 %s";
     public static final String DISTRICTS_MISSING = "The districts data file could not be loaded.";
 
     private Messages() {
