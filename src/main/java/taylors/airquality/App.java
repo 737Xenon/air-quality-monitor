@@ -6,6 +6,9 @@ import taylors.airquality.api.SampleAirQualityClient;
 import taylors.airquality.controller.AirQualityController;
 import taylors.airquality.model.AqiCategory;
 import taylors.airquality.model.District;
+import taylors.airquality.controller.AlertsController;
+import taylors.airquality.controller.ReportsController;
+import taylors.airquality.observer.AlertObservers;
 import taylors.airquality.observer.CitizenAlertObserver;
 import taylors.airquality.observer.DistrictOfficeObserver;
 import taylors.airquality.observer.ParkManagerObserver;
@@ -20,6 +23,9 @@ import taylors.airquality.strategy.ChildrenStrategy;
 import taylors.airquality.strategy.ElderlyStrategy;
 import taylors.airquality.strategy.GeneralPublicStrategy;
 import taylors.airquality.view.AirQualityView;
+import taylors.airquality.view.AlertsView;
+import taylors.airquality.view.MainView;
+import taylors.airquality.view.ReportsView;
 import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -37,8 +43,9 @@ public final class App {
     public static void main(String[] args) {
         List<District> districts = new DistrictRepository().loadFromResource();
         AirQualityMonitor monitor = new AirQualityMonitor(chooseClient(args));
-        registerObservers(monitor);
-        SwingUtilities.invokeLater(() -> showWindow(districts, monitor));
+        AlertObservers observers = createObservers();
+        observers.all().forEach(monitor::register);
+        SwingUtilities.invokeLater(() -> showWindow(buildMainView(districts, monitor, observers)));
     }
 
     private static AirQualityApiClient chooseClient(String[] args) {
@@ -46,22 +53,36 @@ public final class App {
         return sample ? new SampleAirQualityClient(SAMPLE_AQI) : new OpenMeteoAirQualityClient();
     }
 
-    private static void registerObservers(AirQualityMonitor monitor) {
-        monitor.register(new CitizenAlertObserver(AqiCategory.UNHEALTHY_FOR_SENSITIVE));
-        monitor.register(new SchoolAlertObserver(AqiCategory.UNHEALTHY));
-        monitor.register(new ParkManagerObserver(AqiCategory.UNHEALTHY));
-        monitor.register(new DistrictOfficeObserver(AqiCategory.MODERATE));
+    private static AlertObservers createObservers() {
+        return new AlertObservers(new CitizenAlertObserver(AqiCategory.UNHEALTHY_FOR_SENSITIVE),
+                new SchoolAlertObserver(AqiCategory.UNHEALTHY), new ParkManagerObserver(AqiCategory.UNHEALTHY),
+                new DistrictOfficeObserver(AqiCategory.MODERATE));
     }
 
-    private static void showWindow(List<District> districts, AirQualityMonitor monitor) {
-        AirQualityView view = new AirQualityView(districts);
+    private static MainView buildMainView(List<District> districts, AirQualityMonitor monitor,
+                                          AlertObservers observers) {
+        CitizenReportService reportService = new CitizenReportService();
         AdviceService adviceService = new AdviceService(List.of(new GeneralPublicStrategy(),
                 new ChildrenStrategy(), new ElderlyStrategy(), new AsthmaticStrategy()));
-        new AirQualityController(monitor, adviceService, new ParkRecommendationService(),
-                new CitizenReportService(), view);
+        AirQualityView dashboard = new AirQualityView(districts);
+        ReportsView reportsView = new ReportsView(districts);
+        AlertsView alertsView = new AlertsView();
+        new AirQualityController(monitor, adviceService, new ParkRecommendationService(), reportService,
+                dashboard);
+        ReportsController reports = new ReportsController(districts, reportService, reportsView);
+        AlertsController alerts = new AlertsController(districts, monitor, observers, alertsView);
+        MainView main = new MainView(dashboard, reportsView, alertsView);
+        main.addTabChangeListener(event -> {
+            reports.refresh();
+            alerts.refresh();
+        });
+        return main;
+    }
+
+    private static void showWindow(MainView content) {
         JFrame frame = new JFrame(WINDOW_TITLE);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setContentPane(view);
+        frame.setContentPane(content);
         frame.pack();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);

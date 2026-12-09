@@ -22,6 +22,11 @@ public class CitizenReportService {
         return report;
     }
 
+    /** Every report submitted so far, oldest first. */
+    public List<CitizenReport> findAll() {
+        return List.copyOf(reports);
+    }
+
     /** All reports submitted for the given district id. */
     public List<CitizenReport> findByDistrict(String districtId) {
         return reports.stream()

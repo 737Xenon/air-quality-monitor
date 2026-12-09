@@ -36,6 +36,15 @@ public final class Messages {
     public static final String READING_UPDATED_FORMAT = "Reading updated at %s (%s)";
     public static final String AIR_QUALITY_PANEL_FORMAT = "Current air quality (%s)";
     public static final String PARK_LINE_FORMAT = "%s \u2014 %s";
+    public static final String ALL_DISTRICTS = "All districts";
+    public static final String REPORT_COUNT_FORMAT = "%d report(s) shown";
+    public static final String ALERT_COUNT_FORMAT = "Total alerts: %d";
+    public static final String SCAN_RUNNING = "Scanning all districts...";
+    public static final String SCAN_DONE_FORMAT = "Scanned %d district(s); %d could not be checked.";
+    public static final String AUDIENCE_RESIDENTS = "Residents";
+    public static final String AUDIENCE_SCHOOLS = "Schools";
+    public static final String AUDIENCE_PARK_MANAGERS = "Park managers";
+    public static final String AUDIENCE_DISTRICT_OFFICE = "District office";
     public static final String DISTRICTS_MISSING = "The districts data file could not be loaded.";
 
     private Messages() {
